@@ -1,0 +1,87 @@
+Query 1:
+--------
+SELECT 
+    m.member_id, 
+    m.first_name, 
+    m.last_name, 
+    COUNT(c.checkout_id) AS total_checkouts
+FROM members m
+LEFT JOIN checkouts c ON m.member_id = c.member_id
+GROUP BY m.member_id;
+
+Reasoning 1:
+I used a LEFT JOIN to combine the members table with the checkouts table on member_id to ensure no members were excluded, even if they had zero borrowings. I then grouped the data by member_id using GROUP BY and applied COUNT(checkout_id) to accurately aggregate total checkout records for each individual member.
+
+
+Query 2:
+--------
+SELECT * 
+FROM books 
+WHERE author LIKE '%Author Name%';
+
+Reasoning 2:
+I applied a WHERE clause combined with the LIKE operator (using '%' wildcards) on the author column. This enabled pattern matching to retrieve all titles associated with the specified author regardless of minor naming variations or middle names.
+
+
+Query 3:
+--------
+SELECT 
+    b.book_id, 
+    b.title, 
+    COUNT(c.checkout_id) AS checkout_count
+FROM checkouts c
+JOIN books b ON c.book_id = b.book_id
+GROUP BY b.book_id, b.title
+ORDER BY checkout_count DESC
+LIMIT 5;
+
+Reasoning 3:
+To find the top 5 most borrowed books, I joined the checkouts and books tables, grouped the results by book_id and title, and counted the total checkout entries using COUNT(). I sorted the output in descending order with ORDER BY ... DESC and restricted the result to the top five using LIMIT 5.
+
+
+Query 4:
+--------
+SELECT 
+    m.member_id, 
+    m.first_name, 
+    m.last_name, 
+    COUNT(c.checkout_id) AS total_borrowed
+FROM checkouts c
+JOIN members m ON c.member_id = m.member_id
+GROUP BY m.member_id
+ORDER BY total_borrowed DESC
+LIMIT 10;
+
+Reasoning 4:
+I aggregated total checkouts per member using GROUP BY member_id and calculated total transactions via COUNT(*). I then arranged the list in descending order (ORDER BY total_borrowed DESC) to rank the highest borrowers and applied LIMIT 10 to extract the top ten most active readers.
+
+
+Query 5:
+--------
+SELECT * 
+FROM checkouts c
+JOIN members m ON c.member_id = m.member_id
+WHERE m.neighborhood = 'Neighborhood Name'
+ORDER BY c.checkout_date DESC
+LIMIT 100 OFFSET 10;
+
+Reasoning 5:
+I filtered checkouts by location using a WHERE condition on the neighborhood column. To bypass the 10 most recent records, I ordered the results chronologically by checkout date (ORDER BY checkout_date DESC) and utilized OFFSET 10 alongside LIMIT to skip the newest entries and retrieve the subsequent subset of data.
+
+
+--------------------------------------------------------------------
+PART 2: REFLECTION - WEB PAGE VS. DATABASE / API
+--------------------------------------------------------------------
+
+## Reflection: Web Page vs. Database / API as Data Sources
+
+In this project, working with data from a web page (Reading Kickoff HTML) was fundamentally different from querying structured tables in a relational database or API.
+
+1. Human Visual Design vs. Programmatic Structure: 
+   Web pages are designed for humans to view through browsers, meaning data is wrapped in presentation elements (HTML tags, layout styling). In contrast, APIs and databases are engineered directly for software consumption, delivering clean, predictable, and strictly structured data types.
+
+2. Data Scraping & Cleaning Overhead: 
+   Extracting the Reading Kickoff data required HTML parsing (pd.read_html), which imported unformatted column names (e.g., 'Member ID', 'Book ID') and lacked table constraints. We had to manually rename columns and standardize formats before merging it with the main database.
+
+3. Why it mattered for this project: 
+   This distinction highlighted the real-world challenge of data integration: raw data rarely comes from a single clean source. Combining web-scraped data with a relational database required extra schema alignment steps to create a unified, reliable dataset for analysis.

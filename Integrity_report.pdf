@@ -1,0 +1,23 @@
+Problem 1: Missing Values
+ What was found: Several columns contained missing data (NaN values) across different data types, including library card information, student grades, join dates, and book return records.
+ Where it was: return_date, grade, join_date, first_name, last_name, neighborhood, membership_status, title, and author.
+ What was decided:
+ Replaced missing values in categorical text columns (neighborhood, membership_status) using the most frequent value (mode()).
+ Filled missing numeric data (grade) using the central tendency value (median()).
+ Marked unreturned book records in return_date as 'Not Returned', and filled unidentified member names and book titles with 'Unknown'.
+ Why: Dropping entire rows with missing attributes would have resulted in significant data loss regarding active library checkouts. Imputing values using statistical methods (median and mode) preserves the dataset's distribution without biasing future analyses. 
+ Problem 2: Duplicates That Aren't All the Same
+ What was found: A combination of exact duplicate records (identical entries across all attributes) and legitimate similar records representing distinct checkout events by the same member or for the same book.
+ Where it was: Distributed across multiple rows throughout the combined dataset.
+ What was decided: Removed only exact full-row duplicates (True Duplicates) using drop_duplicates(keep='first') while keeping similar non-duplicate events intact.
+ Why: Removing exact duplicates prevents double-counting checkout events, whereas preserving similar non-duplicate records ensures real-world transactional history remains accurate.
+ Problem 3: The Same Value Written Different Ways
+ What was found: Text formatting inconsistencies caused identical real-world entities to be represented under different casing and trailing space variations.
+ Where it was: neighborhood (e.g., 'Maadi', 'MAADI', 'Maadi ') and membership_status (e.g., 'active', 'Active ', 'INACTIVE').
+ What was decided: Applied string normalization using .str.strip() to strip leading/trailing whitespace and .str.title() to standardize character capitalization.
+ Why: Unifying string formatting prevents aggregation functions from categorizing identical neighborhoods or membership statuses as separate groups in subsequent analysis steps.
+ Problem 4: Checkouts With No Matching Member
+ What was found: Checkout transactions referencing invalid or unregistered member IDs that do not exist within the primary member records database.
+ Where it was: member_id column.
+ What was decided: Dropped all orphaned records that failed to match registered member profiles.
+ Why: Orphaned checkout records introduce structural inconsistencies during relational joins and compromise user behavior tracking. Removing them ensures dataset integrity without altering the primary member records.
